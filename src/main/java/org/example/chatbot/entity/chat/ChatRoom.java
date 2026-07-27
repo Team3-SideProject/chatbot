@@ -1,5 +1,6 @@
 package org.example.chatbot.entity.chat;
 
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,6 +19,7 @@ public class ChatRoom {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = true)
     private String title;
 
     @ManyToOne(fetch = FetchType.LAZY)
