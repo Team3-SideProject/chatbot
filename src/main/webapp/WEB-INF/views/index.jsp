@@ -6,5 +6,16 @@
 </head>
 <body>
 <h1>chatbot</h1>
+<section>
+    <form method="post">
+        <input name="title" placeholder="title"/>
+        <button>create</button>
+    </form>
+</section>
+<section>
+   <c:forEach items="${chatRooms}" var="chatRoom">
+       <p>${chatRoom.title}</p>
+   </c:forEach>
+</section>
 </body>
 </html>
