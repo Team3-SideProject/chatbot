@@ -14,13 +14,12 @@
             <h1 class="auth-logo">Chatbot</h1>
             <p class="auth-subtitle">계정에 로그인하여 대화를 시작하세요</p>
             
-            <%-- 에러 메시지 표시 (컨트롤러에서 전달된 error 변수만 사용) --%>
+            <%-- 에러 메시지 표시 --%>
             <c:if test="${not empty error}">
                 <div class="error-msg" style="display: block;">
                     <c:out value="${error}" />
                 </div>
             </c:if>
-
 
             <form action="/login" method="post" class="auth-form" id="loginForm">
                 <div class="form-group">
