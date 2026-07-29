@@ -1,10 +1,7 @@
 package org.example.chatbot.controller;
 
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.example.chatbot.dto.ChatMessageFormDTO;
-import org.example.chatbot.dto.ChatRoomFormDTO;
 import org.example.chatbot.dto.StartChatFormDTO;
 import org.example.chatbot.entity.chat.ChatRoom;
 import org.example.chatbot.service.ChatMessageService;
