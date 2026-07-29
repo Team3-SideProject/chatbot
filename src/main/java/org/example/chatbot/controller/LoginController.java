@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.chatbot.dto.LoginRequest;
+import org.example.chatbot.dto.RegisterRequest;
 import org.example.chatbot.entity.member.Member;
 import org.example.chatbot.service.LoginService;
 import org.springframework.stereotype.Controller;

@@ -1,4 +1,4 @@
-package org.example.chatbot.controller;
+package org.example.chatbot.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -24,12 +24,6 @@ public class MainController {
         return "index";
     }
 
-    @GetMapping("/chat")
-    public String chatList(Model model) {
-        model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
-        return "chat-room";
-    }
-
     @PostMapping("/chat/room")
     public String startChat(@ModelAttribute StartChatFormDTO dto) {
         ChatRoom room = chatService.startChat(dto.content());
@@ -40,7 +34,7 @@ public class MainController {
     public String chatRoom(@RequestParam(required = false) String roomId, Model model) {
         model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
 
-        if (roomId == null || roomId.startsWith("mock_")) {
+        if (roomId == null) {
             return "chat-room";
         }
 
