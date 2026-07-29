@@ -27,7 +27,7 @@ public class MainController {
     @GetMapping("/chat")
     public String chatList(Model model) {
         model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
-        return "chat-list";
+        return "chat-room";
     }
 
     @PostMapping("/chat/room")
