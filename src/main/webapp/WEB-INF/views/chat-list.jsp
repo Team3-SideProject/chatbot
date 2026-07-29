@@ -106,8 +106,8 @@
             <div class="chat-input-area">
                 <div class="input-box-wrapper">
                     <!-- JS 없이 폼 제출 (엔터는 TextArea 특성상 줄바꿈이므로 전송버튼 유도) -->
-                    <form id="startChatForm" action="/chat/room" method="post" style="width: 100%; display: flex; position: relative;">
-                        <textarea id="promptInput" name="firstMessage" class="input-box" placeholder="여기에 대화를 시작할 메시지를 입력하세요..." rows="3" required style="padding-right: 50px;"></textarea>
+                    <form id="startChatForm" action="${pageContext.request.contextPath}/chat/room" method="post" style="width: 100%; display: flex; position: relative;">
+                        <textarea id="promptInput" name="content" class="input-box" placeholder="여기에 대화를 시작할 메시지를 입력하세요..." rows="3" required style="padding-right: 50px;"></textarea>
                         <button type="submit" class="send-msg-btn" id="sendBtn" style="bottom: 15px; color: var(--accent-color);">
                             <svg viewBox="0 0 24 24">
                                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
