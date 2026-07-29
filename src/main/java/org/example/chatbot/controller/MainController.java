@@ -19,26 +19,49 @@ public class MainController {
     private final ChatMessageService chatMessageService;
     private final ChatService chatService;
 
-    @GetMapping
-    public String index(Model model) {
-        model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
+    @GetMapping("/")
+    public String index() {
         return "index";
     }
-    @PostMapping("/chat")
+
+    @GetMapping("/chat")
+    public String chatList(Model model) {
+        model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
+        return "chat-list";
+    }
+
+    @PostMapping("/chat/room")
     public String startChat(@ModelAttribute StartChatFormDTO dto) {
         ChatRoom room = chatService.startChat(dto.content());
-        return "redirect:/chat/"+room.getId();
+        return "redirect:/chat/room?roomId=" + room.getId();
     }
-    @GetMapping("/chat/{roomId}")
-    public String chatRoom(@PathVariable Long roomId, Model model) {
+
+    @GetMapping("/chat/room")
+    public String chatRoom(@RequestParam(required = false) String roomId, Model model) {
         model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
-        model.addAttribute("currentRoom", chatRoomService.findByRoomId(roomId));
-        model.addAttribute("messages", chatMessageService.findMessage(roomId));
-        return "index";
+
+        if (roomId == null || roomId.startsWith("mock_")) {
+            return "chat-room";
+        }
+
+        Long numericRoomId;
+        try {
+            numericRoomId = Long.parseLong(roomId);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("잘못된 채팅방 ID입니다: " + roomId, e);
+        }
+
+        ChatRoom currentRoom = chatRoomService.findByRoomId(numericRoomId);
+        model.addAttribute("currentRoom", currentRoom);
+        model.addAttribute("currentRoomId", currentRoom.getId());
+        model.addAttribute("roomTitle", currentRoom.getTitle());
+        model.addAttribute("messages", chatMessageService.findMessage(numericRoomId));
+        return "chat-room";
     }
-    @PostMapping("/chat/{roomId}/messages")
-    public String sendMessage(@PathVariable Long roomId, @ModelAttribute ChatMessageFormDTO dto) {
+
+    @PostMapping("/chat/room/messages")
+    public String sendMessage(@RequestParam Long roomId, @ModelAttribute ChatMessageFormDTO dto) {
         chatService.sendMessage(roomId,dto.content());
-        return "redirect:/chat/"+roomId;
+        return "redirect:/chat/room?roomId=" + roomId + "#bottom";
     }
 }
