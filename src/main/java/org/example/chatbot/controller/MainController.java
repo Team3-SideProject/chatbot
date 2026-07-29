@@ -36,7 +36,7 @@ public class MainController {
         return "redirect:/chat/room?roomId=" + room.getId();
     }
 
-    @GetMapping("/chat/room")
+    @GetMapping({"/chat", "/chat/room"})
     public String chatRoom(@RequestParam(required = false) String roomId, Model model) {
         model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
 
