@@ -19,7 +19,12 @@ public class ChatRoomService {
         return chatRoomRepository.findAll();
     }
 
-    public void createChatRoom(ChatRoom chatRoom) {
-        chatRoomRepository.save(chatRoom);
+    public ChatRoom findByRoomId(Long roomId) {
+        return chatRoomRepository.findById(roomId)
+                .orElseThrow(()-> new IllegalArgumentException("채팅방을 찾을 수 없습니다"));
+    }
+
+    public ChatRoom createChatRoom(ChatRoom chatRoom) {
+        return chatRoomRepository.save(chatRoom);
     }
 }
