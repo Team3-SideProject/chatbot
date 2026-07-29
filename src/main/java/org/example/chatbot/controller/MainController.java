@@ -24,19 +24,13 @@ public class MainController {
         return "index";
     }
 
-    @GetMapping("/chat")
-    public String chatList(Model model) {
-        model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
-        return "chat-list";
-    }
-
     @PostMapping("/chat/room")
     public String startChat(@ModelAttribute StartChatFormDTO dto) {
         ChatRoom room = chatService.startChat(dto.content());
         return "redirect:/chat/room?roomId=" + room.getId();
     }
 
-    @GetMapping("/chat/room")
+    @GetMapping({"/chat", "/chat/room"})
     public String chatRoom(@RequestParam(required = false) String roomId, Model model) {
         model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
 

@@ -232,18 +232,29 @@ Vue의 장점:
             <!-- 대화 입력창 -->
             <div class="chat-input-area">
                 <div class="input-box-wrapper">
-                    <!-- JS 없이 일반 폼 제출로 메시지 전송 및 화면 갱신 (전송 후 #bottom 앵커로 자동 포커스 스크롤링) -->
-                    <form action="${pageContext.request.contextPath}/chat/room/messages" method="post" style="width: 100%; display: flex; position: relative;">
-                        <!-- 현재 방 ID를 전송하기 위한 hidden 필드 -->
-                        <input type="hidden" name="roomId" value="${currentRoomId != null ? currentRoomId : param.roomId}">
-
-                        <textarea id="chatInput" name="content" class="input-box" placeholder="메시지를 입력하세요..." rows="3" required style="padding-right: 50px;"></textarea>
-                        <button type="submit" class="send-msg-btn" id="sendBtn" style="bottom: 15px; color: var(--accent-color);">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                            </svg>
-                        </button>
-                    </form>
+                    <c:choose>
+                        <c:when test="${not empty currentRoom}">
+                            <form action="${pageContext.request.contextPath}/chat/room/messages" method="post" style="width: 100%; display: flex; position: relative;">
+                                <input type="hidden" name="roomId" value="${currentRoom.id}">
+                                <textarea id="chatInput" name="content" class="input-box" placeholder="메시지를 입력하세요..." rows="3" required style="padding-right: 50px;"></textarea>
+                                <button type="submit" class="send-msg-btn" id="sendBtn" style="bottom: 15px; color: var(--accent-color);">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </c:when>
+                        <c:otherwise>
+                            <form id="startChatForm" action="${pageContext.request.contextPath}/chat/room" method="post" style="width: 100%; display: flex; position: relative;">
+                                <textarea id="promptInput" name="content" class="input-box" placeholder="여기에 대화를 시작할 메시지를 입력하세요..." rows="3" required style="padding-right: 50px;"></textarea>
+                                <button type="submit" class="send-msg-btn" id="sendBtn" style="bottom: 15px; color: var(--accent-color);">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                    </svg>
+                                </button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
                 <div class="disclaimer-text">Chatbot은 오류를 범할 수 있으므로, 중요하거나 민감한 정보는 더블체크 하시기 바랍니다.</div>
             </div>

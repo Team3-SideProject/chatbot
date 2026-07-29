@@ -6,44 +6,66 @@ import lombok.RequiredArgsConstructor;
 import org.example.chatbot.dto.LoginRequest;
 import org.example.chatbot.entity.member.Member;
 import org.example.chatbot.service.LoginService;
-import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
 
-@RestController
+import java.util.Objects;
+
+@Controller
 @RequiredArgsConstructor
 public class LoginController {
     private final LoginService loginService;
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginRequest request, HttpServletRequest httpServletRequest) {
-        Member member = loginService.login(request.getUsername(), request.getPassword());
+    public String login(
+            @ModelAttribute LoginRequest request,
+            HttpServletRequest httpServletRequest,
+            Model model
+    ) {
+        try {
+            Member member = loginService.login(request.getUsername(), request.getPassword());
 
-        HttpSession session = httpServletRequest.getSession(true);
-        session.setAttribute("loginMember", member.getUsername());
+            HttpSession session = httpServletRequest.getSession(true);
+            session.setAttribute("loginMember", member.getUsername());
+            session.setAttribute("username", member.getUsername());
 
-        return ResponseEntity.ok("로그인 성공");
+            return "redirect:/chat";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            return "index";
+        }
+    }
+
+    @GetMapping("/register")
+    public String registerPage() {
+        return "register";
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
-        loginService.register(request.getUsername(), request.getPassword());
-        return ResponseEntity.ok("회원가입 성공");
+    public String register(@ModelAttribute RegisterRequest request, Model model) {
+        if (!Objects.equals(request.getPassword(), request.getConfirmPassword())) {
+            model.addAttribute("error", "비밀번호가 일치하지 않습니다.");
+            return "register";
+        }
+
+        try {
+            loginService.register(request.getUsername(), request.getPassword());
+            return "redirect:/";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            return "register";
+        }
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<String> logout(HttpServletRequest httpServletRequest) {
+    public String logout(HttpServletRequest httpServletRequest) {
         HttpSession session = httpServletRequest.getSession(false);
         if (session != null) {
             session.invalidate();
         }
-        return ResponseEntity.ok("로그아웃 성공");
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
+        return "redirect:/";
     }
 }
