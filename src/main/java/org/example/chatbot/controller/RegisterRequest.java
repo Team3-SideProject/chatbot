@@ -10,5 +10,4 @@ import lombok.Setter;
 public class RegisterRequest {
     private String username;
     private String password;
-    // 필요한 경우 추가 필드 (예: email, nickname 등)
 }
