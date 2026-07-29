@@ -18,13 +18,13 @@ public class ChatMessageService {
     private final ChatRoomRepository chatRoomRepository;
     private final ChatMessageRepository chatMessageRepository;
 
-    public void save(Long roomId, String content){
+    public void save(Long roomId, String content, MessageRole role){
         ChatRoom room = chatRoomRepository.findById(roomId).orElseThrow();
         ChatMessage chatMessage = ChatMessage.builder()
                 .content(content)
                 .chatRoom(room)
                 .createdAt(LocalDateTime.now())
-                .role(MessageRole.USER)
+                .role(role) // 👈 매개변수로 전달받은 Role 저장
                 .build();
 
         chatMessageRepository.save(chatMessage);
