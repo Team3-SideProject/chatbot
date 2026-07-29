@@ -233,7 +233,7 @@ Vue의 장점:
             <div class="chat-input-area">
                 <div class="input-box-wrapper">
                     <!-- JS 없이 일반 폼 제출로 메시지 전송 및 화면 갱신 (전송 후 #bottom 앵커로 자동 포커스 스크롤링) -->
-                    <form action="/chat/room#bottom" method="post" style="width: 100%; display: flex; position: relative;">
+                    <form action="${pageContext.request.contextPath}/chat/room/messages" method="post" style="width: 100%; display: flex; position: relative;">
                         <!-- 현재 방 ID를 전송하기 위한 hidden 필드 -->
                         <input type="hidden" name="roomId" value="${currentRoomId != null ? currentRoomId : param.roomId}">
 
