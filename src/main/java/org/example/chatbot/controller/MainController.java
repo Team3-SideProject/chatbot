@@ -2,7 +2,6 @@ package org.example.chatbot.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.example.chatbot.dto.ChatMessageFormDTO;
-import org.example.chatbot.dto.StartChatFormDTO;
 import org.example.chatbot.entity.chat.ChatRoom;
 import org.example.chatbot.service.ChatMessageService;
 import org.example.chatbot.service.ChatRoomService;
@@ -25,7 +24,7 @@ public class MainController {
     }
 
     @PostMapping("/chat/room")
-    public String startChat(@ModelAttribute StartChatFormDTO dto) {
+    public String startChat(@ModelAttribute ChatMessageFormDTO dto) {
         ChatRoom room = chatService.startChat(dto.content());
         return "redirect:/chat/room?roomId=" + room.getId();
     }
