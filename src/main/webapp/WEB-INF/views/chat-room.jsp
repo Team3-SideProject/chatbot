@@ -85,24 +85,33 @@
         <div class="chat-header">
             <div class="chat-header-title" id="roomTitleHeader">
                 <c:choose>
-                    <c:when test="${isRoomActive}">
-                        <%-- 활성화된 방이 있을 때: 대화 메시지 기록 표시 --%>
-                        <div class="chat-scroll-container" id="messageList">
-                            <c:forEach var="msg" items="${messages}">
-                                <div class="message-row ${msg.role == 'USER' ? 'user' : 'bot'}">
-                                    <div class="message-avatar ${msg.role == 'USER' ? 'user' : 'bot'}">
-                                        <c:choose>
-                                            <c:when test="${msg.role == 'USER'}">
-                                                <c:out value="${not empty sessionScope.username ? sessionScope.username.substring(0, 1).toUpperCase() : 'U'}" />
-                                            </c:when>
-                                            <c:otherwise>
-                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="white">
-                                                    <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99zM13 16h-2v2h2v-2zm0-6h-2v4h2v-4z"/>
-                                                </svg>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </div>
-                                    <div class="message-bubble"><c:choose><c:when test="${msg.role == 'USER'}"><p><c:out value="${msg.content}" /></p></c:when><c:otherwise><div class="markdown-raw" style="display:none;"><c:out value="${msg.content}" /></div><div class="markdown-rendered"></div></c:otherwise></c:choose></div>
+                    <c:when test="${not empty currentRoom}">
+                        <c:out value="${currentRoom.title}" />
+                    </c:when>
+                    <c:otherwise>새로운 대화</c:otherwise>
+                </c:choose>
+            </div>
+        </div>
+
+        <!-- 대화 메시지 목록 / 웰컴 화면 -->
+        <div class="chat-content" id="chatContent">
+            <c:choose>
+                <c:when test="${isRoomActive}">
+                    <%-- 활성화된 방이 있을 때: 대화 메시지 기록 표시 --%>
+                    <div class="chat-scroll-container" id="messageList">
+                        <c:forEach var="msg" items="${messages}">
+                            <div class="message-row ${msg.role == 'USER' ? 'user' : 'bot'}">
+                                <div class="message-avatar ${msg.role == 'USER' ? 'user' : 'bot'}">
+                                    <c:choose>
+                                        <c:when test="${msg.role == 'USER'}">
+                                            <c:out value="${not empty sessionScope.username ? sessionScope.username.substring(0, 1).toUpperCase() : 'U'}" />
+                                        </c:when>
+                                        <c:otherwise>
+                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="white">
+                                                <path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99zM13 16h-2v2h2v-2zm0-6h-2v4h2v-4z"/>
+                                            </svg>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                                 <div class="message-bubble"><c:choose><c:when test="${msg.role == 'USER'}"><p><c:out value="${msg.content}" /></p></c:when><c:otherwise><div class="markdown-raw" style="display:none;"><c:out value="${msg.content}" /></div><div class="markdown-rendered"></div></c:otherwise></c:choose></div>
                             </div>
@@ -187,58 +196,12 @@
         // 초기 렌더링 실행
         renderMarkdown();
 
-                                <textarea id="chatInput" name="content" class="input-box" placeholder="메시지를 입력하세요..." rows="3" required style="padding-right: 50px;"></textarea>
-                                <button type="submit" class="send-msg-btn" id="sendBtn" style="bottom: 15px; color: var(--accent-color);">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                                    </svg>
-                                </button>
-                            </form>
-                        </c:when>
-                        <c:otherwise>
-                            <%-- 활성화된 채팅방이 없을 때: 새로운 대화 시작 (방 생성 및 첫 메시지) --%>
-                            <form id="startChatForm" action="${pageContext.request.contextPath}/chat/room" method="post" style="width: 100%; display: flex; position: relative;">
-                                <!-- DTO 매핑 필드명은 content로 설정 -->
-                                <textarea id="promptInput" name="content" class="input-box" placeholder="여기에 대화를 시작할 메시지를 입력하세요..." rows="3" required style="padding-right: 50px;"></textarea>
-                                <button type="submit" class="send-msg-btn" id="sendBtn" style="bottom: 15px; color: var(--accent-color);">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                                    </svg>
-                                </button>
-                            </form>
-                        </c:otherwise>
-                    </c:choose>
-                </div>
-                <div class="disclaimer-text">Chatbot은 오류를 범할 수 있으므로, 중요하거나 민감한 정보는 더블체크 하시기 바랍니다.</div>
-            </div>
-        </main>
-    </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            // 마크다운 렌더링 함수
-            function renderMarkdown() {
-                const rawElements = document.querySelectorAll(".markdown-raw");
-                rawElements.forEach(function(rawEl) {
-                    const renderedEl = rawEl.nextElementSibling;
-                    if (renderedEl && renderedEl.classList.contains("markdown-rendered") && !renderedEl.dataset.rendered) {
-                        const rawMarkdown = rawEl.textContent || rawEl.innerText;
-                        // marked로 파싱 및 DOMPurify로 XSS 보호
-                        const parsedHtml = DOMPurify.sanitize(marked.parse(rawMarkdown));
-                        renderedEl.innerHTML = parsedHtml;
-                        renderedEl.dataset.rendered = "true";
-                    }
-                });
-            }
-
-            // 초기 렌더링 실행
-            renderMarkdown();
-
-            // 페이지 로딩 후 맨 아래로 스크롤 이동
-            const messageList = document.getElementById("messageList");
-            if (messageList) {
-                messageList.scrollTop = messageList.scrollHeight;
-            }
-        });
-    </script>
+        // 페이지 로딩 후 맨 아래로 스크롤 이동
+        const messageList = document.getElementById("messageList");
+        if (messageList) {
+            messageList.scrollTop = messageList.scrollHeight;
+        }
+    });
+</script>
 </body>
 </html>
