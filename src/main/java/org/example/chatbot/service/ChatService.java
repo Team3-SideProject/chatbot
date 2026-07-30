@@ -40,7 +40,7 @@ public class ChatService {
         // 사용자(USER) 메시지 DB 저장
         chatMessageService.save(room, content, MessageRole.USER);
         // AI 답변 받기
-        String aiAnswer = aiChatService.generateAnswer(room.getId(), content);
+        String aiAnswer = aiChatService.generateAnswer(content);
         // AI 답변 저장
         chatMessageService.save(room, aiAnswer, MessageRole.ASSISTANT);
 
