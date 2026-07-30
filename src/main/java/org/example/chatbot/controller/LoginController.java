@@ -30,6 +30,7 @@ public class LoginController {
             Member member = loginService.login(request.getUsername(), request.getPassword());
 
             HttpSession session = httpServletRequest.getSession(true);
+            session.setAttribute("memberId", member.getId());
             session.setAttribute("loginMember", member.getUsername());
             session.setAttribute("username", member.getUsername());
 

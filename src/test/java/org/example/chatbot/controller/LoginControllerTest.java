@@ -8,15 +8,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @ExtendWith(MockitoExtension.class)
 class LoginControllerTest {
@@ -28,8 +30,13 @@ class LoginControllerTest {
 
     @BeforeEach
     void setUp() {
+        InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
+        viewResolver.setPrefix("/WEB-INF/views/");
+        viewResolver.setSuffix(".jsp");
+
         mockMvc = MockMvcBuilders
                 .standaloneSetup(new LoginController(loginService))
+                .setViewResolvers(viewResolver)
                 .build();
     }
 
@@ -40,15 +47,11 @@ class LoginControllerTest {
                 .willReturn(new Member("testuser", "1234"));
 
         mockMvc.perform(post("/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "username": "testuser",
-                                  "password": "1234"
-                                }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(content().string("회원가입 성공"));
+                        .param("username", "testuser")
+                        .param("password", "1234")
+                        .param("confirmPassword", "1234"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test
@@ -58,15 +61,12 @@ class LoginControllerTest {
                 .willThrow(new IllegalArgumentException("이미 존재하는 아이디입니다."));
 
         mockMvc.perform(post("/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "username": "testuser",
-                                  "password": "1234"
-                                }
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string("이미 존재하는 아이디입니다."));
+                        .param("username", "testuser")
+                        .param("password", "1234")
+                        .param("confirmPassword", "1234"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("register"))
+                .andExpect(model().attribute("error", "이미 존재하는 아이디입니다."));
     }
 
     @Test
@@ -76,15 +76,10 @@ class LoginControllerTest {
                 .willReturn(new Member("testuser", "1234"));
 
         mockMvc.perform(post("/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "username": "testuser",
-                                  "password": "1234"
-                                }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(content().string("로그인 성공"))
+                        .param("username", "testuser")
+                        .param("password", "1234"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/chat"))
                 .andExpect(request().sessionAttribute("loginMember", "testuser"));
     }
 
@@ -92,7 +87,7 @@ class LoginControllerTest {
     @DisplayName("로그아웃 성공")
     void logout_success() throws Exception {
         mockMvc.perform(post("/logout"))
-                .andExpect(status().isOk())
-                .andExpect(content().string("로그아웃 성공"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 }
