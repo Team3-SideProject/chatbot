@@ -5,7 +5,6 @@ import org.example.chatbot.entity.chat.ChatMessage;
 import org.example.chatbot.entity.chat.ChatRoom;
 import org.example.chatbot.entity.chat.MessageRole;
 import org.example.chatbot.repository.ChatMessageRepository;
-import org.example.chatbot.repository.ChatRoomRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -15,11 +14,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ChatMessageService {
-    private final ChatRoomRepository chatRoomRepository;
     private final ChatMessageRepository chatMessageRepository;
 
-    public void save(Long roomId, String content, MessageRole role){
-        ChatRoom room = chatRoomRepository.findById(roomId).orElseThrow();
+    public void save(ChatRoom room, String content, MessageRole role){
         ChatMessage chatMessage = ChatMessage.builder()
                 .content(content)
                 .chatRoom(room)
