@@ -15,6 +15,10 @@
         - Chatbot
     </title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- DOMPurify to prevent XSS -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
 </head>
 <body>
     <c:set var="isRoomActive" value="${not empty currentRoom}" />
@@ -109,9 +113,7 @@
                                             </c:otherwise>
                                         </c:choose>
                                     </div>
-                                    <div class="message-bubble">
-                                        <p><c:out value="${msg.content}" /></p>
-                                    </div>
+                                    <div class="message-bubble"><c:choose><c:when test="${msg.role == 'USER'}"><p><c:out value="${msg.content}" /></p></c:when><c:otherwise><div class="markdown-raw" style="display:none;"><c:out value="${msg.content}" /></div><div class="markdown-rendered"></div></c:otherwise></c:choose></div>
                                 </div>
                             </c:forEach>
                             <c:if test="${empty messages}">
@@ -174,5 +176,32 @@
             </div>
         </main>
     </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // 마크다운 렌더링 함수
+            function renderMarkdown() {
+                const rawElements = document.querySelectorAll(".markdown-raw");
+                rawElements.forEach(function(rawEl) {
+                    const renderedEl = rawEl.nextElementSibling;
+                    if (renderedEl && renderedEl.classList.contains("markdown-rendered") && !renderedEl.dataset.rendered) {
+                        const rawMarkdown = rawEl.textContent || rawEl.innerText;
+                        // marked로 파싱 및 DOMPurify로 XSS 보호
+                        const parsedHtml = DOMPurify.sanitize(marked.parse(rawMarkdown));
+                        renderedEl.innerHTML = parsedHtml;
+                        renderedEl.dataset.rendered = "true";
+                    }
+                });
+            }
+
+            // 초기 렌더링 실행
+            renderMarkdown();
+
+            // 페이지 로딩 후 맨 아래로 스크롤 이동
+            const messageList = document.getElementById("messageList");
+            if (messageList) {
+                messageList.scrollTop = messageList.scrollHeight;
+            }
+        });
+    </script>
 </body>
 </html>
