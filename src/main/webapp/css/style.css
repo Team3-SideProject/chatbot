@@ -393,7 +393,7 @@ body {
     padding: 0 20px;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 10px;
 }
 
 /* Empty State / Welcome Screen */
@@ -515,12 +515,11 @@ body {
 
 .message-bubble {
     max-width: 85%;
-    padding: 14px 20px;
+    padding: 8px 14px;
     border-radius: 18px;
     font-size: 0.98rem;
     line-height: 1.6;
     word-break: break-word;
-    white-space: pre-wrap;
 }
 
 .message-row.bot .message-bubble {
@@ -539,7 +538,8 @@ body {
 
 /* Message content style formatting */
 .message-bubble p {
-    margin-bottom: 12px;
+    margin-bottom: 4px;
+    white-space: pre-wrap;
 }
 
 .message-bubble p:last-child {
@@ -708,4 +708,118 @@ body {
     .suggestion-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* Markdown Rendered Styling inside Bot Message Bubble */
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4,
+.markdown-rendered h5,
+.markdown-rendered h6 {
+    margin-top: 8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-primary);
+}
+
+.markdown-rendered h1 { font-size: 1.3rem; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
+.markdown-rendered h2 { font-size: 1.2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 4px; }
+.markdown-rendered h3 { font-size: 1.05rem; }
+.markdown-rendered h4 { font-size: 1rem; }
+
+.markdown-rendered p {
+    margin-bottom: 4px;
+}
+
+.markdown-rendered p:last-child {
+    margin-bottom: 0;
+}
+
+.markdown-rendered a {
+    color: var(--accent-color);
+    text-decoration: underline;
+    transition: opacity 0.2s;
+}
+
+.markdown-rendered a:hover {
+    opacity: 0.8;
+}
+
+.markdown-rendered ul,
+.markdown-rendered ol {
+    margin-bottom: 6px;
+    padding-left: 18px;
+}
+
+.markdown-rendered ul {
+    list-style-type: disc;
+}
+
+.markdown-rendered ol {
+    list-style-type: decimal;
+}
+
+.markdown-rendered li {
+    margin-bottom: 6px;
+}
+
+.markdown-rendered li > ul,
+.markdown-rendered li > ol {
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+.markdown-rendered blockquote {
+    padding: 0 16px;
+    color: var(--text-secondary);
+    border-left: 4px solid var(--border-color);
+    margin: 12px 0;
+}
+
+.markdown-rendered table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+    font-size: 0.9rem;
+}
+
+.markdown-rendered table th,
+.markdown-rendered table td {
+    border: 1px solid var(--border-color);
+    padding: 8px 12px;
+}
+
+.markdown-rendered table th {
+    background-color: var(--bg-secondary);
+    font-weight: 600;
+    text-align: left;
+}
+
+.markdown-rendered table tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.markdown-rendered pre {
+    background-color: #111;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px;
+    overflow-x: auto;
+    margin: 12px 0;
+}
+
+.markdown-rendered code {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.9em;
+}
+
+.markdown-rendered pre code {
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
 }
