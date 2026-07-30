@@ -1,11 +1,8 @@
 package org.example.chatbot.controller;
 
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.chatbot.dto.ChatMessageFormDTO;
-import org.example.chatbot.dto.ChatRoomFormDTO;
-import org.example.chatbot.dto.StartChatFormDTO;
 import org.example.chatbot.entity.chat.ChatRoom;
 import org.example.chatbot.service.ChatMessageService;
 import org.example.chatbot.service.ChatRoomService;
@@ -22,26 +19,70 @@ public class MainController {
     private final ChatMessageService chatMessageService;
     private final ChatService chatService;
 
-    @GetMapping
-    public String index(Model model) {
-        model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
+    @GetMapping("/")
+    public String index() {
         return "index";
     }
-    @PostMapping("/chat")
-    public String startChat(@ModelAttribute StartChatFormDTO dto) {
-        ChatRoom room = chatService.startChat(dto.content());
-        return "redirect:/chat/"+room.getId();
+
+    @PostMapping("/chat/room")
+    public String startChat(@ModelAttribute ChatMessageFormDTO dto, HttpSession session) {
+        Long memberId = getLoginMemberId(session);
+        if (memberId == null) {
+            return "redirect:/";
+        }
+
+        ChatRoom room = chatService.startChat(memberId, dto.content());
+        return "redirect:/chat/room?roomId=" + room.getId();
     }
-    @GetMapping("/chat/{roomId}")
-    public String chatRoom(@PathVariable Long roomId, Model model) {
-        model.addAttribute("chatRooms", chatRoomService.findAllChatRoom());
-        model.addAttribute("currentRoom", chatRoomService.findByRoomId(roomId));
-        model.addAttribute("messages", chatMessageService.findMessage(roomId));
-        return "index";
+
+    @GetMapping({"/chat", "/chat/room"})
+    public String chatRoom(
+            @RequestParam(required = false) String roomId,
+            HttpSession session,
+            Model model
+    ) {
+        Long memberId = getLoginMemberId(session);
+        if (memberId == null) {
+            return "redirect:/";
+        }
+
+        model.addAttribute("chatRooms", chatRoomService.findChatRoomsByMemberId(memberId));
+
+        if (roomId == null) {
+            return "chat-room";
+        }
+
+        Long numericRoomId;
+        try {
+            numericRoomId = Long.parseLong(roomId);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("잘못된 채팅방 ID입니다: " + roomId, e);
+        }
+
+        ChatRoom currentRoom = chatRoomService.findByRoomIdAndMemberId(numericRoomId, memberId);
+        model.addAttribute("currentRoom", currentRoom);
+        model.addAttribute("currentRoomId", currentRoom.getId());
+        model.addAttribute("roomTitle", currentRoom.getTitle());
+        model.addAttribute("messages", chatMessageService.findMessage(numericRoomId));
+        return "chat-room";
     }
-    @PostMapping("/chat/{roomId}/messages")
-    public String sendMessage(@PathVariable Long roomId, @ModelAttribute ChatMessageFormDTO dto) {
-        chatService.sendMessage(roomId,dto.content());
-        return "redirect:/chat/"+roomId;
+
+    @PostMapping("/chat/room/messages")
+    public String sendMessage(
+            @RequestParam Long roomId,
+            @ModelAttribute ChatMessageFormDTO dto,
+            HttpSession session
+    ) {
+        Long memberId = getLoginMemberId(session);
+        if (memberId == null) {
+            return "redirect:/";
+        }
+
+        chatService.sendMessage(memberId, roomId, dto.content());
+        return "redirect:/chat/room?roomId=" + roomId + "#bottom";
+    }
+
+    private Long getLoginMemberId(HttpSession session) {
+        return (Long) session.getAttribute("memberId");
     }
 }
